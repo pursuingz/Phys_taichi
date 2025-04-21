@@ -6,19 +6,27 @@
     "frame_dt": 4e-2,
     "frame_num": 125,
     "nu": 0.4,
-    "E": 2e6,
+    "E": 2e5,
     "material": "jelly",
     "density": 200,
-    "g": [0,0,0],
+    "g": [0,0,-9],
     "grid_v_damping_scale": 0.9999,
     "rpic_damping": 0.0,
+    "sim_area": [
+        -2.25,
+        2.25,
+        -5.01,
+        -0.81,
+        -1.95,
+        2.55
+    ],
     "boundary_conditions": [
         {
             "type": "cuboid",
             "point": [
                 1,
                 1,
-                0.5
+                0.1
             ],
             "size": [
                 0.5,
@@ -58,7 +66,7 @@
                 0.5
             ],
             "nu": 0.4,
-            "E": 2e6,
+            "E": 2e5,
             "density": 70
         }
     ],

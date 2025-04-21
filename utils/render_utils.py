@@ -97,6 +97,7 @@ def load_params_from_gs(
 
     # # Those Gaussians that were frustum culled or had a radius of 0 were not visible.
     # # They will be excluded from value updates used in the splitting criteria.
+    label = pc.get_label
 
     return {
         "pos": means3D,
@@ -107,6 +108,7 @@ def load_params_from_gs(
         "scales": scales,
         "rotations": rotations,
         "cov3D_precomp": cov3D_precomp,
+        "label":label,
     }
 
 
@@ -118,6 +120,9 @@ def convert_SH(
     rotation: torch.tensor = None,
 ):
     shs_view = shs_view.transpose(1, 2).view(-1, 3, (pc.max_sh_degree + 1) ** 2)
+    print("position shape:", position.shape)
+    print("viewpoint_camera.camera_center shape:", viewpoint_camera.camera_center.shape)
+    print("shs_view shape:", shs_view.shape)
     dir_pp = position - viewpoint_camera.camera_center.repeat(shs_view.shape[0], 1)
     if rotation is not None:
         n = rotation.shape[0]

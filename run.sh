@@ -1,0 +1,3 @@
+#python gs_simulation.py --model_path <path to gs model> --output_path <path to output folder> --config <path to json config file> --render_img --compile_video
+#python gs_simulation.py --model_path ./model/ficus4/ --output_path output/8_1 --config ./config/ficus_config.json --render_img --compile_video --white_bg
+python gs_simulation.py --model_path ./model/ficus6/ --output_path output/8_14 --config ./config/vasedeck_config.json --render_img --compile_video

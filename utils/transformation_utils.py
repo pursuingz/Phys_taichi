@@ -15,6 +15,18 @@ def transform2origin(position_tensor):
 
     return new_position_tensor, scale, original_mean_pos
 
+def transform2origin_1(position_tensor):
+    min_pos = torch.min(position_tensor, 0)[0]
+    max_pos = torch.max(position_tensor, 0)[0]
+    max_diff = torch.max(max_pos - min_pos)
+    original_mean_pos = (min_pos + max_pos) / 2.0
+    scale = 1.0 / max_diff
+    original_mean_pos = original_mean_pos.to(device="cuda")
+    scale = scale.to(device="cuda")
+    new_position_tensor = (position_tensor - original_mean_pos) * scale
+
+    return new_position_tensor, scale, original_mean_pos, min_pos, max_pos
+
 
 def undotransform2origin(position_tensor, scale, original_mean_pos):
     return original_mean_pos + position_tensor / scale
@@ -111,6 +123,9 @@ def undoshift2center111(position_tensor):
 
 
 def apply_inverse_rotation(position_tensor, rotation_matrix):
+    position_tensor = position_tensor.to(torch.float32)
+    print("position_tensor shape:", position_tensor.shape)
+    print("rotation_matrix shape:", rotation_matrix.shape)
     rotated = torch.mm(position_tensor, rotation_matrix)
     return rotated
 
@@ -164,3 +179,31 @@ def get_center_view_worldspace_and_observant_coordinate(
     observant_coordinates = np.column_stack((h1, h2, vertical))
 
     return viewpoint_center_worldspace, observant_coordinates
+
+def get_center_view_worldspace_and_observant_coordinate1(
+    mpm_space_viewpoint_center,
+    mpm_space_vertical_upward_axis,
+    rotation_matrices,
+    longest_side,
+    shift_constant,
+):
+    longest_side = torch.tensor(longest_side, device="cuda")
+    shift_constant = torch.tensor(shift_constant, device="cuda")
+    viewpoint_center_worldspace = undo_all_transforms(
+        mpm_space_viewpoint_center, rotation_matrices, longest_side, shift_constant
+    )
+    mpm_space_up = mpm_space_vertical_upward_axis + mpm_space_viewpoint_center
+    worldspace_up = undo_all_transforms(
+        mpm_space_up, rotation_matrices, longest_side, shift_constant
+    )
+    world_space_vertical_axis = worldspace_up - viewpoint_center_worldspace
+    viewpoint_center_worldspace = np.squeeze(
+        viewpoint_center_worldspace.clone().detach().cpu().numpy(), 0
+    )
+    vertical, h1, h2 = generate_local_coord(
+        np.squeeze(world_space_vertical_axis.clone().detach().cpu().numpy(), 0)
+    )
+    observant_coordinates = np.column_stack((h1, h2, vertical))
+
+    return viewpoint_center_worldspace, observant_coordinates
+
